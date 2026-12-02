@@ -221,3 +221,22 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Healthcare datasets
+**/data/raw/
+
+# Local DuckDB database
+*.duckdb
+*.duckdb.wal
+
+# dbt generated files
+**/target/
+**/logs/
+**/dbt_packages/
+
+# Local dbt configuration
+**/profiles.yml
+
+# Python virtual environment
+.venv/
+.user.yml
