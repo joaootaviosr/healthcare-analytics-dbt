@@ -1,0 +1,18 @@
+version: 2
+
+sources:
+  - name: healthcare
+    schema: raw
+    description: "Raw synthetic healthcare data"
+
+    tables:
+      - name: patients
+      - name: encounters
+      - name: providers
+      - name: organizations
+      - name: payers
+      - name: payer_transitions
+      - name: claims
+      - name: conditions
+      - name: medications
+      - name: procedures

@@ -1,0 +1,47 @@
+version: 2
+
+models:
+  - name: stg_encounters
+    description: "Standardized healthcare encounter records."
+
+    columns:
+      - name: encounter_id
+        description: "Unique identifier for each healthcare encounter."
+        data_tests:
+          - not_null
+          - unique
+      - name: patient_id
+        description: "Patient associated with the healthcare encounter."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_patients')
+                field: patient_id
+      - name: organization_id
+        description: "Healthcare organization responsible for the encounter."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_organizations')
+                field: organization_id
+      - name: provider_id
+        description: "Healthcare professional responsible for the encounter."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_providers')
+                field: provider_id
+      - name: payer_id
+        description: >
+          Insurance payer associated with the encounter,
+          including the NO_INSURANCE category.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_payers')
+                field: payer_id
+          

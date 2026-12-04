@@ -1,0 +1,55 @@
+
+version: 2
+
+models:
+  - name: stg_claims
+    description: >
+      Standardized healthcare claims containing diagnoses,
+      insurance billing statuses, outstanding balances,
+      and references to patients and encounters.
+
+    columns:
+      - name: claim_id
+        description: "Unique identifier for each claim."
+        data_tests:
+          - not_null
+          - unique
+
+      - name: encounter_id
+        description: "Encounter associated with the claim."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_encounters')
+                field: encounter_id
+
+      - name: patient_id
+        description: "Patient associated with the claim."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_patients')
+                field: patient_id
+
+      - name: primary_insurance_status
+        description: "Primary insurer's billing status."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['BILLED', 'CLOSED']
+
+      - name: secondary_insurance_status
+        description: "Secondary insurer's billing status, if applicable."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['BILLED', 'CLOSED']
+
+      - name: patient_billing_status
+        description: "Patient's billing status."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['BILLED', 'CLOSED']

@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: stg_patients
+    description: >
+      Standardized synthetic patient records.
+      Contains demographic, geographic, and financial
+      attributes for healthcare analytics.
+      Intended for restricted access in a real PHI environment.
+
+    columns:
+      - name: patient_id
+        description: "Unique identifier for each patient."
+        data_tests:
+          - not_null
+          - unique
+
+      - name: birth_date
+        description: "Patient's date of birth."
+        data_tests:
+          - not_null

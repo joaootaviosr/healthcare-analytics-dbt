@@ -1,0 +1,34 @@
+
+version: 2
+
+models:
+  - name: stg_payers
+    description: >
+      Standardized healthcare payer records, including
+      private insurers, government insurance programs,
+      and the NO_INSURANCE category.
+
+    columns:
+      - name: payer_id
+        description: "Unique identifier for each payer."
+        data_tests:
+          - not_null
+          - unique
+
+      - name: payer_name
+        description: "Name of the insurer or payer category."
+        data_tests:
+          - not_null
+
+      - name: ownership_type
+        description: >
+          Payer classification: private insurer,
+          government program, or no insurance.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - PRIVATE
+                  - GOVERNMENT
+                  - NO_INSURANCE

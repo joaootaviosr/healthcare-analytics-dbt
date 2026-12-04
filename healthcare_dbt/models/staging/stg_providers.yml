@@ -1,0 +1,38 @@
+
+version: 2
+
+models:
+  - name: stg_providers
+    description: >
+      Standardized healthcare professional records,
+      including specialties, affiliated organizations,
+      geographic information, and reported activity.
+
+    columns:
+      - name: provider_id
+        description: "Unique identifier for each healthcare provider."
+        data_tests:
+          - not_null
+          - unique
+
+      - name: provider_name
+        description: "Name of the healthcare professional."
+        data_tests:
+          - not_null
+
+      - name: organization_id
+        description: "Organization with which the provider is affiliated."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_organizations')
+                field: organization_id
+
+      - name: specialty
+        description: "Medical specialty of the healthcare provider."
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
