@@ -1,0 +1,84 @@
+
+version: 2
+
+models:
+  - name: stg_medications
+    description: >
+      Standardized medication records associated with patients,
+      encounters, and payers. Preserves medication details,
+      treatment timestamps, dispensing information, source-reported
+      costs, insurance coverage, and clinical reasons.
+
+    columns:
+      - name: patient_id
+        description: "Patient associated with the medication."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_patients')
+                field: patient_id
+
+      - name: encounter_id
+        description: "Encounter associated with the medication."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_encounters')
+                field: encounter_id
+
+      - name: payer_id
+        description: "Payer associated with the medication record."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_payers')
+                field: payer_id
+
+      - name: medication_code
+        description: "Clinical identifier for the medication."
+        data_tests:
+          - not_null
+
+      - name: medication_description
+        description: "Human-readable medication description."
+
+      - name: medication_start_at
+        description: "Timestamp when the medication record begins."
+        data_tests:
+          - not_null
+
+      - name: medication_end_at
+        description: >
+          Recorded end timestamp, when available.
+          Null values are preserved.
+
+      - name: medication_base_cost
+        description: "Source-reported medication base cost."
+        data_tests:
+          - not_null
+
+      - name: payer_coverage
+        description: >
+          Source-reported payer coverage amount.
+          Exact accounting meaning remains under investigation.
+        data_tests:
+          - not_null
+
+      - name: dispenses
+        description: "Source-reported number of dispenses."
+        data_tests:
+          - not_null
+
+      - name: medication_total_cost
+        description: "Source-reported total medication cost."
+        data_tests:
+          - not_null
+
+      - name: reason_code
+        description: "Optional clinical reason code."
+
+      - name: reason_description
+        description: "Optional description of the clinical reason."

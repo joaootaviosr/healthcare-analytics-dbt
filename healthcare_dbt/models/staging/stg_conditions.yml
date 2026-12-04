@@ -1,0 +1,46 @@
+
+version: 2
+
+models:
+  - name: stg_conditions
+    description: >
+      Standardized patient clinical conditions associated
+      with healthcare encounters. Each record represents
+      a condition occurrence.
+
+    columns:
+      - name: patient_id
+        description: "Patient associated with the condition."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_patients')
+                field: patient_id
+
+      - name: encounter_id
+        description: "Encounter associated with the condition."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_encounters')
+                field: encounter_id
+
+      - name: condition_code
+        description: "Clinical condition code, typically SNOMED CT."
+        data_tests:
+          - not_null
+
+      - name: condition_description
+        description: "Human-readable description of the condition."
+
+      - name: condition_start_date
+        description: "Date the condition was first recorded."
+        data_tests:
+          - not_null
+
+      - name: condition_end_date
+        description: >
+          Date the condition was recorded as resolved.
+          May be null.

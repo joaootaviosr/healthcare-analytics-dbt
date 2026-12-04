@@ -1,0 +1,57 @@
+
+version: 2
+
+models:
+  - name: stg_payer_transitions
+    description: >
+      Standardized patient insurance coverage history.
+      Each record represents a coverage period, which
+      may be a renewal rather than a change of payer.
+      Direct personal identifiers are excluded.
+
+    columns:
+      - name: patient_id
+        description: "Patient associated with the coverage period."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_patients')
+                field: patient_id
+
+      - name: coverage_start_at
+        description: "Timestamp when the coverage period begins."
+        data_tests:
+          - not_null
+
+      - name: coverage_end_at
+        description: >
+          Timestamp when the coverage period ends.
+          Null values are permitted pending investigation
+          of open-ended coverage periods.
+
+      - name: payer_id
+        description: >
+          Primary payer for the coverage period,
+          including the NO_INSURANCE category.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_payers')
+                field: payer_id
+
+      - name: secondary_payer_id
+        description: >
+          Optional secondary payer associated with
+          the coverage period.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_payers')
+                field: payer_id
+
+      - name: plan_ownership_type
+        description: >
+          Source-reported insurance plan ownership
+          classification.
