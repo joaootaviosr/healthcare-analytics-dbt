@@ -1,0 +1,49 @@
+version: 2
+
+models:
+  - name: dim_payers
+    description: >
+      Payer dimension containing one record per healthcare
+      payer, including private insurers, government programs,
+      and the NO_INSURANCE category.
+
+      Supports analysis of healthcare utilization and
+      insurance coverage by payer characteristics.
+
+      Source-reported financial and utilization aggregates
+      are retained in staging and excluded from this
+      dimension to prevent incorrect aggregation across
+      different grains.
+
+    columns:
+      - name: payer_id
+        description: "Primary key identifying each payer."
+        data_tests:
+          - not_null
+          - unique
+
+      - name: payer_name
+        description: "Name of the payer or insurance category."
+        data_tests:
+          - not_null
+
+      - name: ownership_type
+        description: "Classification of payer ownership."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - PRIVATE
+                  - GOVERNMENT
+                  - NO_INSURANCE
+
+      - name: headquarters_city
+        description: >
+          City where the payer is headquartered.
+          Does not necessarily represent its coverage area.
+
+      - name: headquarters_state
+        description: >
+          State where the payer is headquartered.
+          Does not necessarily represent its coverage area.

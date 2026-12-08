@@ -35,7 +35,15 @@ models:
         description: Provider associated with the encounter.
 
       - name: payer_id
-        description: Source-reported payer identifier.
+        description: >
+          Foreign key identifying the payer associated
+          with the encounter, including NO_INSURANCE.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_payers')
+                field: payer_id
 
       - name: encounter_start
         description: Encounter start timestamp.
