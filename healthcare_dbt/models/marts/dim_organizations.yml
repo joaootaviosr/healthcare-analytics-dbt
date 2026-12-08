@@ -1,0 +1,73 @@
+
+version: 2
+
+models:
+  - name: dim_organizations
+    description: >
+      Descriptive dimension for healthcare organizations.
+      Grain: one row per organization.
+      Preserves organization identity, location,
+      coordinates, and contact information.
+
+    columns:
+      - name: organization_id
+        description: Unique organization identifier.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: organization_name
+        description: Name of the healthcare organization.
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+      - name: street_address
+        description: Street address of the organization.
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+      - name: city
+        description: City where the organization is located.
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+      - name: state
+        description: State where the organization is located.
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+      - name: zip_code
+        description: Postal code of the organization.
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+      - name: latitude
+        description: Geographic latitude of the organization.
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+      - name: longitude
+        description: Geographic longitude of the organization.
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+      - name: phone_number
+        description: Contact phone number of the organization.
+        data_tests:
+          - not_null:
+              config:
+                severity: warn

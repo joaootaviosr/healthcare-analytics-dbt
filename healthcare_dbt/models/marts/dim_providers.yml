@@ -1,0 +1,47 @@
+
+version: 2
+
+models:
+  - name: dim_providers
+    description: >
+      Provider dimension containing identity, specialty,
+      and organizational affiliation.
+      Grain: one row per provider.
+      Geographic attributes are omitted because they
+      currently match the affiliated organization.
+
+    columns:
+      - name: provider_id
+        description: Unique provider identifier.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: organization_id
+        description: >
+          Organization associated with the provider.
+          May differ from the organization associated
+          with an individual encounter.
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+          - relationships:
+              arguments:
+                to: ref('dim_organizations')
+                field: organization_id
+
+      - name: provider_name
+        description: Name of the healthcare provider.
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+      - name: specialty
+        description: Provider's reported medical specialty.
+        data_tests:
+          - not_null:
+              config:
+                severity: warn

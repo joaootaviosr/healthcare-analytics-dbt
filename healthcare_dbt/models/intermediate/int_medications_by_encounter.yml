@@ -1,0 +1,32 @@
+
+version: 2
+
+models:
+  - name: int_medications_by_encounter
+    description: >
+      Aggregates medication records to the encounter grain.
+      Contains one row per encounter with at least one
+      medication record.
+
+    columns:
+      - name: encounter_id
+        description: >
+          Unique encounter identifier defining
+          the grain of this intermediate model.
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('stg_encounters')
+                field: encounter_id
+
+      - name: medication_record_count
+        description: >
+          Number of medication records associated
+          with the encounter.
+
+      - name: distinct_medication_codes
+        description: >
+          Number of distinct medication codes
+          recorded during the encounter.

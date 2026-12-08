@@ -1,0 +1,121 @@
+
+version: 2
+
+models:
+  - name: fct_encounters
+    description: >
+      Encounter-level fact table containing operational
+      activity, source-reported financial measures,
+      and procedure and medication utilization.
+      Grain: one row per encounter.
+      Contains patient-level data requiring restricted access.
+
+    columns:
+      - name: encounter_id
+        description: Unique encounter identifier.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: patient_id
+        description: Patient associated with the encounter.
+
+      - name: organization_id
+        description: Organization responsible for the encounter.
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+          - relationships:
+              arguments:
+                to: ref('dim_organizations')
+                field: organization_id
+
+      - name: provider_id
+        description: Provider associated with the encounter.
+
+      - name: payer_id
+        description: Source-reported payer identifier.
+
+      - name: encounter_start
+        description: Encounter start timestamp.
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+      - name: encounter_end
+        description: Encounter end timestamp.
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+      - name: encounter_class
+        description: Classification of the encounter.
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+      - name: encounter_code
+        description: Encounter classification code.
+
+      - name: encounter_description
+        description: Source-reported encounter description.
+
+      - name: reason_code
+        description: Source-reported reason code, if recorded.
+
+      - name: reason_description
+        description: Source-reported reason description, if recorded.
+
+      - name: base_encounter_cost
+        description: Source-reported base encounter cost.
+
+      - name: total_claim_cost
+        description: >
+          Source-reported total claim cost.
+          Not independently verified as billed revenue.
+
+      - name: payer_coverage
+        description: >
+          Source-reported payer coverage amount.
+          Not independently verified as collected payment.
+
+      - name: encounter_count
+        description: One for each encounter.
+        data_tests:
+          - not_null
+
+      - name: procedure_count
+        description: Number of recorded procedures.
+        data_tests:
+          - not_null
+
+      - name: distinct_procedure_codes
+        description: Number of distinct procedure codes.
+        data_tests:
+          - not_null
+
+      - name: medication_record_count
+        description: Number of medication records.
+        data_tests:
+          - not_null
+
+      - name: distinct_medication_codes
+        description: Number of distinct medication codes.
+        data_tests:
+          - not_null
+      
+      - name: provider_id
+        description: Provider associated with the encounter.
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+          - relationships:
+              arguments:
+                to: ref('dim_providers')
+                field: provider_id

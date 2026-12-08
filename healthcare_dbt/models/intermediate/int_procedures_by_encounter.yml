@@ -1,0 +1,32 @@
+
+version: 2
+
+models:
+  - name: int_procedures_by_encounter
+    description: >
+      Aggregates procedure records to the encounter grain.
+      Contains one row per encounter with at least one
+      recorded procedure.
+
+    columns:
+      - name: encounter_id
+        description: >
+          Unique encounter identifier. Defines the
+          grain of this intermediate model.
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('stg_encounters')
+                field: encounter_id
+
+      - name: procedure_count
+        description: >
+          Number of procedure occurrences recorded
+          during the encounter.
+
+      - name: distinct_procedure_codes
+        description: >
+          Number of distinct procedure codes recorded
+          during the encounter.
