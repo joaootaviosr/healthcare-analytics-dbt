@@ -6,7 +6,9 @@ WITH expected AS (
         encounter_class,
         COUNT(*) AS encounters,
         SUM(procedure_count) AS procedures,
-        SUM(medication_record_count) AS medications
+        SUM(medication_record_count) AS medications,
+        COUNT(*) FILTER (WHERE procedure_count > 0) AS visits_with_procedures,
+        COUNT(*) FILTER (WHERE medication_record_count > 0) AS visits_with_medications
 
     FROM {{ ref('fct_encounters') }}
     GROUP BY 1, 2
@@ -30,6 +32,8 @@ WHERE group_rows IS DISTINCT FROM 1
    OR encounters IS DISTINCT FROM encounter_count
    OR procedures IS DISTINCT FROM procedure_count
    OR medications IS DISTINCT FROM medication_record_count
+   OR visits_with_procedures IS DISTINCT FROM encounters_with_procedure
+   OR visits_with_medications IS DISTINCT FROM encounters_with_medication_record
    OR encounter_count IS DISTINCT FROM
       (observed_network_return_count + no_observed_return_count + unknown_return_status_count)
    OR return_count_excluding_urgent_care IS DISTINCT FROM

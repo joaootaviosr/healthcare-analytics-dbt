@@ -1,8 +1,18 @@
 # Urgent care, emergency care, and six-month returns
 
-The dashboard uses a six-month lookback and separates current urgent care. The [reference model](../healthcare_dbt/models/intermediate/int_encounter_return_status.sql) implements the documented rule. Its ASOF join finds the latest valid end strictly before the current start, including when a more recent visit is still in progress. An end exactly at the six-month lower boundary qualifies. An end at the current start does not. A previous visit with a missing end or an end before its own start cannot establish prior contact.
+The dashboard uses a six-month lookback and separates current urgent care. The [return model](../healthcare_dbt/models/intermediate/int_encounter_return_status.sql) uses an ASOF join to find the latest recorded end strictly before the current start, even when a more recent visit is still in progress. It exposes that timestamp as `previous_encounter_end`. An end exactly at the six-month lower boundary qualifies. An end at the current start does not. Missing ends cannot establish prior contact.
+
+A reversed interval can make a visit match itself. The [staging test](../healthcare_dbt/tests/staging/encounters_valid_dates.sql) flags any end before its own start and blocks downstream models during a full `dbt build`. Running the model alone skips this check.
 
 The earliest network start is a proxy for the observation boundary. A qualifying prior encounter always establishes a return. In its absence, a window that extends before the extract starts is unknown. Otherwise the label is no observed return. Individual enrollment coverage and visits outside this network are unavailable. This rule can be checked against the nine expected outcomes in the [demo](../demo/verify.py).
+
+To compare a three-month window in a separate development database, run the following from `healthcare_dbt` after registering the sources.
+
+```bash
+dbt build --profiles-dir . --vars "{return_lookback_months: 3}"
+```
+
+This rebuilds the [monthly aggregate](../healthcare_dbt/models/marts/restricted/agg_encounter_utilization_monthly.sql) using a different return definition. Power BI's time selector changes the reporting period independently. Run `dbt build --profiles-dir .` without the override to restore the six-month definition used in the screenshot.
 
 ## What changed during profiling
 

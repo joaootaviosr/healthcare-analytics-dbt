@@ -3,18 +3,27 @@ version: 2
 models:
   - name: int_encounter_return_status
     description: >
-      One row per encounter, using all prior network history before report filters.
-      An earlier completed encounter inside the six-month window establishes a
-      return even if the extract covers only part of that window.
+      One row per encounter. Classifies prior network contact using a
+      configurable lookback window that defaults to six calendar months.
+      All encounter classes are eligible at this layer.
+
     columns:
       - name: encounter_id
-        data_tests: [not_null, unique]
-      - name: network_return_status
+        data_tests:
+          - not_null
+          - unique
+
+      - name: previous_encounter_end
         description: >
-          Unknown indicates insufficient observable history. No observed return
-          means no qualifying prior contact in a covered window.
+          Most recent recorded end of an encounter for the same patient
+          strictly before the current encounter started.
+
+      - name: network_return_status
         data_tests:
           - not_null
           - accepted_values:
               arguments:
-                values: [observed_return, no_observed_return, unknown]
+                values:
+                  - observed_return
+                  - no_observed_return
+                  - unknown

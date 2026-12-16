@@ -1,50 +1,60 @@
-{{ config(materialized='table') }}
-
--- One result per visit. Only completed stays strictly before the current
--- start qualify. The last visit by start time may still be in progress.
-WITH visits AS (
+WITH encounters AS (
 
     SELECT
         encounter_id,
         patient_id,
         encounter_start,
-        encounter_end,
-        MIN(encounter_start) OVER () AS history_start
-
+        encounter_end
     FROM {{ ref('stg_encounters') }}
 
 ),
 
-completed AS (
+observation_period AS (
 
-    SELECT patient_id, encounter_end
-    FROM visits
-    WHERE encounter_end >= encounter_start
+    SELECT MIN(encounter_start) AS observed_from
+    FROM encounters
 
 ),
 
-prior_contact AS (
+visit_history AS (
 
     SELECT
         current_visit.encounter_id,
-        current_visit.encounter_start - INTERVAL '6 months' AS window_start,
-        current_visit.history_start,
-        prior.encounter_end AS prior_end
+        current_visit.patient_id,
+        current_visit.encounter_start,
+        prior_visit.encounter_end AS previous_encounter_end
+    FROM encounters AS current_visit
+    ASOF LEFT JOIN encounters AS prior_visit
+        ON current_visit.patient_id = prior_visit.patient_id
+       AND current_visit.encounter_start > prior_visit.encounter_end
 
-    FROM visits AS current_visit
+),
 
-    ASOF LEFT JOIN completed AS prior
-        ON current_visit.patient_id = prior.patient_id
-       AND current_visit.encounter_start > prior.encounter_end
+lookback AS (
+
+    SELECT
+        encounter_id,
+        patient_id,
+        encounter_start,
+        previous_encounter_end,
+        encounter_start
+            - INTERVAL '1 month' * {{ var('return_lookback_months', 6) }}
+            AS lookback_start
+    FROM visit_history
 
 )
 
 SELECT
     encounter_id,
+    previous_encounter_end,
     CASE
-        WHEN prior_end >= window_start THEN 'observed_return'
-        WHEN window_start IS NULL OR window_start < history_start THEN 'unknown'
+        WHEN patient_id IS NULL OR encounter_start IS NULL
+            THEN 'unknown'
+        WHEN previous_encounter_end >= lookback_start
+            THEN 'observed_return'
+        WHEN lookback_start < observed_from
+            THEN 'unknown'
         ELSE 'no_observed_return'
     END AS network_return_status
-
-FROM prior_contact
+FROM lookback
+CROSS JOIN observation_period

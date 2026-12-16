@@ -16,7 +16,7 @@ models:
       - name: observed_network_return_count
         description: All visits with recent prior contact, including urgent care.
       - name: no_observed_return_count
-        description: Visits with no prior contact in an observable six-month window.
+        description: Visits with no recorded prior contact in the observable lookback window, which defaults to six calendar months.
       - name: unknown_return_status_count
         description: Visits with insufficient history and no observed return.
       - name: return_count_excluding_urgent_care

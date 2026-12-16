@@ -6,7 +6,7 @@ I built a dbt pipeline and a Power BI report to measure encounter volume, repeat
 
 ![Power BI encounter activity dashboard with visit totals, growth, trends and class distribution](docs/encounters.webp)
 
-The screenshot covers January 2002 through March 2021. Its 4,161,667 encounters and 75.22% return rate reflect that selection. The full extract totals below come from the original local project. This repository includes a reproducible nine-visit demo and reference implementations of the two reporting models reconstructed from the documented rules. The original Parquet files and Power BI workbook are local. Exact agreement with those two local SQL models is still to be verified.
+The screenshot covers January 2002 through March 2021. Its 4,161,667 encounters and 75.22% return rate reflect that selection. The full-extract totals below come from the original local project. The nine-visit demo runs the same dbt models with small synthetic inputs. The original Parquet files and Power BI workbook stay local.
 
 ## Try it without the source extract
 
@@ -28,7 +28,7 @@ python3.12 -m venv .venv
 
 The [demo](demo/verify.py) builds ten synthetic Parquet sources in a temporary directory, registers them, runs dbt and compares the results with known answers. It cleans up the temporary database on exit.
 
-**Expected result** — 18 models, 137 data tests, nine encounters, $900 in claims and three returns among six eligible visits. Two urgent care visits and one visit with insufficient history fall outside the denominator.
+The demo builds **18 models and runs 138 data tests**. Expect nine encounters, $900 in claims and three returns among six eligible visits. Two urgent care visits and one visit with insufficient history fall outside the denominator.
 
 ## Follow one encounter through the pipeline
 
@@ -42,6 +42,8 @@ The [demo](demo/verify.py) builds ten synthetic Parquet sources in a temporary d
 | Power BI | Analyst selection | Calculate class share, return rate and growth using DAX. Render the cards, trends and distribution with HTML and SVG. |
 
 A visit with two procedures and three medication records would produce six rows in a direct join. A $100 claim could then appear as $600. The two summaries preserve one visit and one claim. [Dimensional model, relationship diagram and example SQL](docs/dimensional-model.md)
+
+The [restricted marts folder](healthcare_dbt/models/marts/restricted/) groups the fact, dimensions and [monthly aggregate](healthcare_dbt/models/marts/restricted/agg_encounter_utilization_monthly.sql). The folder documents intended use. The demo builds all relations in DuckDB’s `main` schema and does not enforce access controls.
 
 ## What counts as a return?
 
