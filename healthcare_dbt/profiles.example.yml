@@ -1,0 +1,9 @@
+healthcare_dbt:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: healthcare.duckdb
+      threads: 4
+      settings:
+        TimeZone: UTC

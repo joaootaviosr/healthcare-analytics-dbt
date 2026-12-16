@@ -33,6 +33,15 @@ models:
 
       - name: provider_id
         description: Provider associated with the encounter.
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+          - relationships:
+              arguments:
+                to: ref('dim_providers')
+                field: provider_id
 
       - name: payer_id
         description: >
@@ -115,15 +124,3 @@ models:
         description: Number of distinct medication codes.
         data_tests:
           - not_null
-      
-      - name: provider_id
-        description: Provider associated with the encounter.
-        data_tests:
-          - not_null:
-              config:
-                severity: warn
-
-          - relationships:
-              arguments:
-                to: ref('dim_providers')
-                field: provider_id

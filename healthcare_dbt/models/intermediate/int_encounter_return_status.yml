@@ -1,0 +1,20 @@
+version: 2
+
+models:
+  - name: int_encounter_return_status
+    description: >
+      One row per encounter, using all prior network history before report filters.
+      An earlier completed encounter inside the six-month window establishes a
+      return even if the extract covers only part of that window.
+    columns:
+      - name: encounter_id
+        data_tests: [not_null, unique]
+      - name: network_return_status
+        description: >
+          Unknown indicates insufficient observable history. No observed return
+          means no qualifying prior contact in a covered window.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [observed_return, no_observed_return, unknown]
