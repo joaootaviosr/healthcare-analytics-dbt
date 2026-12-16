@@ -1,0 +1,31 @@
+version: 2
+
+models:
+  - name: agg_encounter_utilization_monthly
+    description: >
+      Synthetic development aggregate by start month and class. Small groups
+      and overlapping totals require review before any use with patient data.
+    columns:
+      - name: encounter_month
+        description: First day of the start month in the build session time zone.
+        data_tests: [not_null]
+      - name: encounter_class
+        data_tests: [not_null]
+      - name: encounter_count
+        description: All encounters in the group including urgent care.
+      - name: observed_network_return_count
+        description: All visits with recent prior contact, including urgent care.
+      - name: no_observed_return_count
+        description: Visits with no recorded prior contact in the observable lookback window, which defaults to six calendar months.
+      - name: unknown_return_status_count
+        description: Visits with insufficient history and no observed return.
+      - name: return_count_excluding_urgent_care
+        description: Return-rate numerator. Excludes current urgent care only.
+      - name: procedure_count
+        description: Total associated procedure records.
+      - name: medication_record_count
+        description: Total associated medication records.
+      - name: encounters_with_procedure
+        description: Encounters with at least one procedure.
+      - name: encounters_with_medication_record
+        description: Encounters with at least one medication record.
