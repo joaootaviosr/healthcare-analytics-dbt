@@ -1,5 +1,6 @@
 """Build the project against isolated synthetic Parquet inputs and check known answers."""
 
+import json
 from pathlib import Path
 import shutil
 import subprocess
@@ -26,6 +27,18 @@ def prepare_demo(workspace):
         database.execute((DEMO / "sources.sql").read_text(encoding="utf-8"))
         for (name,) in database.execute("SHOW TABLES").fetchall():
             database.table(name).write_parquet(str(raw / f"{name}.parquet"))
+
+
+def check_report_lineage(workspace):
+    """Verify the Power BI dependency in the manifest dbt actually generated."""
+    manifest = json.loads((workspace / "target" / "manifest.json").read_text(encoding="utf-8"))
+    report = manifest["exposures"].get("exposure.healthcare_dbt.encounter_activity")
+    if not report or report["type"] != "dashboard":
+        raise ValueError("Missing dbt dashboard exposure for Encounter Activity")
+
+    parents = report["depends_on"]["nodes"]
+    if parents != ["model.healthcare_dbt.agg_encounter_utilization_monthly"]:
+        raise ValueError(f"Unexpected Encounter Activity dependencies: {parents}")
 
 
 def check_answers(database):
@@ -74,9 +87,11 @@ def main():
         prepare_demo(workspace)
         subprocess.run([sys.executable, "scripts/register_sources.py"], cwd=workspace, check=True)
         subprocess.run([dbt, "build", "--profiles-dir", "."], cwd=workspace, check=True)
+        check_report_lineage(workspace)
         with duckdb.connect(str(workspace / "healthcare.duckdb"), read_only=True) as database:
             check_answers(database)
     print("Verified 9 encounters, $900 in claims and 3 returns among 6 eligible encounters.")
+    print("Verified dbt lineage from agg_encounter_utilization_monthly to Encounter Activity.")
 
 
 if __name__ == "__main__":

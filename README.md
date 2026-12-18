@@ -30,6 +30,12 @@ The [demo](demo/verify.py) builds ten synthetic Parquet sources in a temporary d
 
 The demo builds **18 models and runs 138 data tests**. Expect nine encounters, $900 in claims and three returns among six eligible visits. Two urgent care visits and one visit with insufficient history fall outside the denominator.
 
+## Pull request checks
+
+The [GitHub Actions workflow](.github/workflows/dbt-ci.yml) runs the same demo on pull requests targeting `main`. The **Verify encounter pipeline** check builds the models in a temporary DuckDB database and checks the nine expected classifications, including a return exactly six months after a previous visit. It also verifies that the [Power BI exposure](healthcare_dbt/models/exposures.yml) depends directly on the monthly aggregate.
+
+Run `python demo/verify.py` from the repository root in the project environment to reproduce the check. The full source extract and Power BI refresh require separate [reporting checks](docs/reporting.md).
+
 ## Follow one encounter through the pipeline
 
 | Stage | Grain | Decision |
