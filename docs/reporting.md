@@ -1,5 +1,15 @@
 # How to read and check the report
 
+## Trace the dashboard in dbt
+
+The [Encounter Activity exposure](../healthcare_dbt/models/exposures.yml) records the Power BI report's dependency on `agg_encounter_utilization_monthly`. Before changing a model, use the following command from `healthcare_dbt` with the project environment active and the local profile configured.
+
+```shell
+dbt ls --profiles-dir . --select "+exposure:encounter_activity" --resource-type model
+```
+
+This lists the upstream models, including the encounter fact and return classification. The demo checks the generated dbt manifest and fails if the dashboard is missing or its direct dependency changes. When the report's inputs change intentionally, update the exposure and the check together. Verify column changes and DAX measures in Power BI after a refresh.
+
 ## Report inputs
 
 The screenshot uses the original three-filter report. The workbook is local. To inspect the reporting inputs independently, run this query in the example database. The report uses no patient identifier, procedure count or medication count.

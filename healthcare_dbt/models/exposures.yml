@@ -1,0 +1,15 @@
+version: 2
+
+exposures:
+  - name: encounter_activity
+    label: Encounter Activity
+    type: dashboard
+    description: >
+      Power BI report on encounter volume, class distribution, return rate and
+      growth. It reads monthly counts by encounter class and computes rates for
+      the selected period. The return rate excludes current urgent care and
+      encounters with unknown return status.
+    depends_on:
+      - ref('agg_encounter_utilization_monthly')
+    owner:
+      name: João Otávio
